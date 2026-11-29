@@ -738,4 +738,4 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
 .ckb{display:flex;gap:10px;margin-top:14px}
 .ck .btn.ghost{color:var(--papel)}
 .ckopen{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
-@media(max-width:700px){.ck{left:12px;right:12px;bottom:84px;max-width:none}}
+@media(max-width:700px){.ck{left:10px;right:10px;bottom:10px;max-width:none;padding:12px 14px;border-radius:16px;display:flex;align-items:center;gap:12px}.ck p{font-size:12.5px;line-height:1.4}.ckb{margin-top:0;flex-direction:column;gap:6px}.ckb .btn{padding:8px 14px;font-size:13px}.mbar.on~.ck{bottom:78px}}

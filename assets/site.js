@@ -315,13 +315,14 @@ if(fw){
     if(Date.now()-t0<2500){await new Promise(function(r){setTimeout(r,2500)})}
     btn.classList.add('busy');btn.disabled=true;
     var data={};new FormData(f).forEach(function(v,k){if(k!=='botcheck')data[k]=v});
-    data.consentimento='Sim, autorizou o contato sobre o diagnóstico';
+    data.consentimento='Sim, autorizou o uso dos dados para preparar o diagnóstico e o contato sobre ele';
     data.pagina=location.href;
     try{
       var res=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)});
       var j={};try{j=await res.json()}catch(x){}
       if(res.status===200&&j.success!==false){
         fw.classList.add('ok');
+        w.dataLayer=w.dataLayer||[];w.dataLayer.push({event:'generate_lead',form_name:'diagnostico'});
         var nm=$('#done-nome',fw);if(nm)nm.textContent=data.nome.trim().split(/\s+/)[0];
         fw.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});
         var h=$('.done h2',fw);if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}
@@ -429,6 +430,20 @@ if(FINE&&!RM){
 }
 })();
 
+/* eventos de contato para o Google Tag Manager */
+(function(){
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;
+    var h=a.getAttribute('href')||'',ev=null;
+    if(h.indexOf('https://wa.me/')===0)ev='contato_whatsapp';
+    else if(h.indexOf('calendar.app.google')>-1||h.indexOf('calendar.google.com')>-1)ev='agendar_conversa';
+    else if(h.indexOf('mailto:')===0)ev='contato_email';
+    if(!ev)return;
+    window.dataLayer=window.dataLayer||[];
+    window.dataLayer.push({event:ev,link_url:h.split('?')[0],page_path:location.pathname});
+  },true);
+})();
+
 /* aviso de cookies e consentimento do Google Analytics */
 (function(){
   var ck=document.getElementById('ck');if(!ck)return;
@@ -436,7 +451,13 @@ if(FINE&&!RM){
   function set(v){try{localStorage.setItem('lommo_cookies',v)}catch(e){}}
   function show(){ck.hidden=false;requestAnimationFrame(function(){ck.classList.add('on')})}
   function hide(){ck.classList.remove('on');setTimeout(function(){ck.hidden=true},350)}
-  if(!get())setTimeout(show,900);
+  if(!get()){
+    if(window.innerWidth<=700){
+      var tt=setTimeout(show,6000);
+      var sc=function(){if(window.scrollY>120){clearTimeout(tt);show();window.removeEventListener('scroll',sc)}};
+      window.addEventListener('scroll',sc,{passive:true});
+    }else setTimeout(show,900);
+  }
   ck.addEventListener('click',function(e){
     var b=e.target.closest('[data-ck]');if(!b)return;
     var v=b.getAttribute('data-ck');set(v);
