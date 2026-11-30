@@ -343,44 +343,68 @@ if(fw){
 var pst=$('.pstage');
 if(pst){
   var cv=$('canvas',pst),cx2=cv.getContext('2d',{alpha:true});
-  var DPR=Math.min(1.5,w.devicePixelRatio||1),W2=0,H2=0,N=0,X,Y,VX,VY,TX,TY,PH,CI,SZ;
+  var DPR=Math.min(2,w.devicePixelRatio||1),W2=0,H2=0,N=0,X,Y,VX,VY,TX,TY,PH,CI,SZ,BT;
   var COLS=['#8FA8FF','#B9C8FF','#F4F1EA','#2B50D8','#3D62E8','#F26B4F','#FF8C72'];
-  var mouse={x:-9999,y:-9999,on:false},raf=0,visible=true,t=0;
+  var mouse={x:-9999,y:-9999,on:false},raf=0,visible=true,t=0,T0=0,intro=true,ready=false;
   var SP1='M14 50 V26 C14 10 32 10 32 26 V50',SP2='M32 26 C32 10 50 10 50 26 V44';
+  var SPR=[];
+  function sprites(){SPR=COLS.map(function(c){var s=d.createElement('canvas'),r=8;s.width=s.height=r*2;var g=s.getContext('2d');var gr=g.createRadialGradient(r,r,0,r,r,r);gr.addColorStop(0,c);gr.addColorStop(.55,c);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.arc(r,r,r,0,6.2832);g.fill();return s})}
   function build(){
-    var r=cv.getBoundingClientRect();if(!r.width)return;
+    var r=cv.getBoundingClientRect();if(!r.width)return false;
     W2=Math.round(r.width*DPR);H2=Math.round(r.height*DPR);cv.width=W2;cv.height=H2;
     var size=Math.min(W2,H2)*.78,ox=(W2-size)/2,oy=(H2-size)/2,sc=size/46.5;
     var off=d.createElement('canvas');off.width=W2;off.height=H2;var o=off.getContext('2d',{willReadFrequently:true});
     o.setTransform(sc,0,0,sc,ox-9.5*sc,oy-9.5*sc);o.lineCap='round';o.lineJoin='round';o.lineWidth=9;o.strokeStyle='#000';o.fillStyle='#000';
-    var gap=Math.max(4,Math.round(size/(FINE?80:62)));
-    function sample(draw){o.save();o.setTransform(1,0,0,1,0,0);o.clearRect(0,0,W2,H2);o.restore();draw();var data=o.getImageData(0,0,W2,H2).data,pts=[];
-      for(var y=0;y<H2;y+=gap)for(var x=0;x<W2;x+=gap){if(data[(y*W2+x)*4+3]>128)pts.push(x+(Math.random()-.5)*gap*.6,y+(Math.random()-.5)*gap*.6)}return pts}
-    var A=sample(function(){o.stroke(new Path2D(SP1))}),B=sample(function(){o.stroke(new Path2D(SP2))}),C=sample(function(){o.beginPath();o.arc(50,50,6,0,6.2832);o.fill()});
-    var oldN=N,oX=X,oY=Y;N=(A.length+B.length+C.length)/2;
-    X=new Float32Array(N);Y=new Float32Array(N);VX=new Float32Array(N);VY=new Float32Array(N);TX=new Float32Array(N);TY=new Float32Array(N);PH=new Float32Array(N);CI=new Uint8Array(N);SZ=new Float32Array(N);
-    var k=0;
-    function put(arr,cols){for(var i=0;i<arr.length;i+=2){TX[k]=arr[i];TY[k]=arr[i+1];X[k]=k<oldN?oX[k]:Math.random()*W2;Y[k]=k<oldN?oY[k]:Math.random()*H2;PH[k]=Math.random()*6.28;CI[k]=cols[(i/2)%cols.length];SZ[k]=(Math.random()*.9+1.5)*DPR;k++}}
-    put(A,[0,0,1,2]);put(B,[3,4,0]);put(C,[5,5,6]);
-    if(RM){for(var i=0;i<N;i++){X[i]=TX[i];Y[i]=TY[i]}}
-  }
-  function draw(){
-    cx2.clearRect(0,0,W2,H2);
-    for(var c=0;c<COLS.length;c++){cx2.fillStyle=COLS[c];for(var i=0;i<N;i++){if(CI[i]===c){var s=SZ[i];cx2.fillRect(X[i]-s/2,Y[i]-s/2,s,s)}}}
-  }
-  function frame(){
-    raf=0;if(!visible)return;
-    t+=.016;var R=100*DPR,R2=R*R,mx=mouse.x,my=mouse.y,mo=mouse.on,amp=1.1*DPR;
+    var gap=Math.max(4,Math.round(size/(FINE?80:66)));
+    function sample(draw,cols,out){o.save();o.setTransform(1,0,0,1,0,0);o.clearRect(0,0,W2,H2);o.restore();draw();var data=o.getImageData(0,0,W2,H2).data,j=0;
+      for(var y=0;y<H2;y+=gap)for(var x=0;x<W2;x+=gap){if(data[(y*W2+x)*4+3]>128){out.push([x+(Math.random()-.5)*gap*.7,y+(Math.random()-.5)*gap*.7,cols[j%cols.length]]);j++}}}
+    var P=[];
+    sample(function(){o.stroke(new Path2D(SP1))},[0,0,1,2],P);
+    sample(function(){o.stroke(new Path2D(SP2))},[3,4,0],P);
+    sample(function(){o.beginPath();o.arc(50,50,6,0,6.2832);o.fill()},[5,5,6],P);
+    for(var i=P.length-1;i>0;i--){var k=Math.floor(Math.random()*(i+1)),tmp=P[i];P[i]=P[k];P[k]=tmp}
+    var oldN=N,oX=X,oY=Y,oV=VX,oW=VY,oB=BT;N=P.length;
+    X=new Float32Array(N);Y=new Float32Array(N);VX=new Float32Array(N);VY=new Float32Array(N);TX=new Float32Array(N);TY=new Float32Array(N);PH=new Float32Array(N);CI=new Uint8Array(N);SZ=new Float32Array(N);BT=new Float32Array(N);
+    var cx=W2/2,cy=H2/2,R0=Math.max(W2,H2)*.7;
     for(var i=0;i<N;i++){
-      var tx=TX[i]+Math.sin(t*1.3+PH[i])*amp,ty=TY[i]+Math.cos(t*1.1+PH[i])*amp;
-      var vx=(VX[i]+(tx-X[i])*.05),vy=(VY[i]+(ty-Y[i])*.05);
-      if(mo){var dx=X[i]-mx,dy=Y[i]-my,d2=dx*dx+dy*dy;if(d2<R2){var dd=Math.sqrt(d2)||1,f=(R-dd)/R*5;vx+=dx/dd*f;vy+=dy/dd*f}}
-      vx*=.84;vy*=.84;VX[i]=vx;VY[i]=vy;X[i]+=vx;Y[i]+=vy;
+      TX[i]=P[i][0];TY[i]=P[i][1];CI[i]=P[i][2];PH[i]=Math.random()*6.28;SZ[i]=(Math.random()*.8+1.6)*DPR;
+      if(i<oldN&&T0){X[i]=oX[i];Y[i]=oY[i];VX[i]=oV[i];VY[i]=oW[i];BT[i]=oB[i]}
+      else{var a=Math.random()*6.2832,rr=R0*(.55+Math.random()*.5);X[i]=cx+Math.cos(a)*rr;Y[i]=cy+Math.sin(a)*rr;
+        var sw=(Math.random()*.6+.4)*DPR*2.2;VX[i]=-Math.sin(a)*sw;VY[i]=Math.cos(a)*sw;
+        var dy=(TY[i]-cy)/H2;BT[i]=Math.random()*600+(dy+.5)*320}
     }
-    draw();
+    if(RM){for(var i=0;i<N;i++){X[i]=TX[i];Y[i]=TY[i];BT[i]=0}}
+    return true;
+  }
+  function draw(now){
+    cx2.clearRect(0,0,W2,H2);
+    var el=intro?now-T0:1e9;
+    for(var i=0;i<N;i++){
+      var age=el-BT[i];if(age<=0)continue;
+      var al=age>=700?1:age/700;al=al*al*(3-2*al);
+      var s=SZ[i]*(intro&&age<700?(.6+.4*al):1)*1.9;
+      cx2.globalAlpha=al;cx2.drawImage(SPR[CI[i]],X[i]-s/2,Y[i]-s/2,s,s);
+    }
+    cx2.globalAlpha=1;
+  }
+  function frame(now){
+    raf=0;if(!visible)return;
+    if(!T0)T0=now;
+    t+=.016;var el=now-T0,R=100*DPR,R2=R*R,mx=mouse.x,my=mouse.y,mo=mouse.on,amp=1.1*DPR;
+    if(intro&&el>3200)intro=false;
+    for(var i=0;i<N;i++){
+      var age=intro?el-BT[i]:1e9;
+      if(age<=0){X[i]+=VX[i]*.3;Y[i]+=VY[i]*.3;continue}
+      var q=age<1800?age/1800:1,k=.006+.044*q*q,dm=.93-.09*q;
+      var tx=TX[i]+Math.sin(t*1.3+PH[i])*amp,ty=TY[i]+Math.cos(t*1.1+PH[i])*amp;
+      var vx=VX[i]+(tx-X[i])*k,vy=VY[i]+(ty-Y[i])*k;
+      if(mo){var dx=X[i]-mx,dy=Y[i]-my,d2=dx*dx+dy*dy;if(d2<R2){var dd=Math.sqrt(d2)||1,f=(R-dd)/R*5;vx+=dx/dd*f;vy+=dy/dd*f}}
+      vx*=dm;vy*=dm;VX[i]=vx;VY[i]=vy;X[i]+=vx;Y[i]+=vy;
+    }
+    draw(now);
     raf=requestAnimationFrame(frame);
   }
-  function start(){if(!raf&&!RM&&visible)raf=requestAnimationFrame(frame)}
+  function start(){if(ready&&!raf&&!RM&&visible)raf=requestAnimationFrame(frame)}
   function stop(){if(raf){cancelAnimationFrame(raf);raf=0}}
   function pos(e){var r=cv.getBoundingClientRect();mouse.x=(e.clientX-r.left)*DPR;mouse.y=(e.clientY-r.top)*DPR;mouse.on=true}
   function burst(){for(var i=0;i<N;i++){var a=Math.random()*6.28,s=(Math.random()*16+6)*DPR;VX[i]+=Math.cos(a)*s;VY[i]+=Math.sin(a)*s}start()}
@@ -390,14 +414,18 @@ if(pst){
   cv.addEventListener('pointerup',function(e){if(e.pointerType!=='mouse'){if(tch&&Math.abs(e.clientX-tch.x)<10&&Math.abs(e.clientY-tch.y)<10&&Date.now()-tch.t<350){pos(e);burst();setTimeout(function(){mouse.on=false},400)}tch=null}});
   cv.addEventListener('pointercancel',function(){tch=null;mouse.on=false});
   cv.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse')mouse.on=false});
-  var rt;function rebuild(){clearTimeout(rt);rt=setTimeout(function(){var r=cv.getBoundingClientRect();if(Math.round(r.width*DPR)!==W2||Math.round(r.height*DPR)!==H2){build();if(RM)draw()}},150)}
-  if('ResizeObserver' in w)new ResizeObserver(rebuild).observe(cv);else w.addEventListener('resize',rebuild);
+  /* espera o tamanho do símbolo parar de mudar antes de desenhar */
+  var rt,fontsOk=!(d.fonts&&d.fonts.status!=='loaded');
+  function settle(){clearTimeout(rt);rt=setTimeout(function(){
+    var r=cv.getBoundingClientRect();if(!r.width||!fontsOk)return;
+    if(ready&&Math.round(r.width*DPR)===W2&&Math.round(r.height*DPR)===H2)return;
+    if(build()){if(!ready){ready=true;T0=0;intro=!RM}if(RM)draw(0);else start()}
+  },ready?150:120)}
+  sprites();
+  if(d.fonts&&!fontsOk)d.fonts.ready.then(function(){fontsOk=true;settle()});
+  if('ResizeObserver' in w)new ResizeObserver(settle).observe(cv);else{w.addEventListener('resize',settle);settle()}
   d.addEventListener('visibilitychange',function(){if(d.hidden)stop();else start()});
-  build();
-  if(RM){draw()}else{
-    if('IntersectionObserver' in w){new IntersectionObserver(function(es){visible=es[0].isIntersecting;if(visible)start();else stop()}).observe(pst)}
-    start();
-  }
+  if(!RM&&'IntersectionObserver' in w){new IntersectionObserver(function(es){visible=es[0].isIntersecting;if(visible)start();else stop()}).observe(pst)}
 }
 
 /* capítulo do símbolo */
