@@ -441,8 +441,11 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
 .cta-band .lead{color:#E6EBFB;margin-top:18px}
 .cta-band .btns{flex-direction:column;align-items:flex-end}
 .cta-band .k{color:var(--papel)}
-.cta-band .bgsym{position:absolute;right:-60px;bottom:-110px;width:420px;opacity:.12;pointer-events:none}
-.cta-band .bgsym path{stroke:var(--papel)}
+/* marca d'água: símbolo sempre inteiro (arcos e ponto), dentro da faixa; respiro = diâmetro do ponto (26% da largura) */
+.cta-band{--bs:clamp(104px,20vw,260px);min-height:calc(var(--bs) * 1.52)}
+.cta-band .bgsym{position:absolute;width:var(--bs);height:var(--bs);right:calc(var(--bs) * .26);bottom:calc(var(--bs) * .26);opacity:.12;pointer-events:none;z-index:0}
+.cta-band .bgsym path{stroke:var(--papel)}.cta-band .bgsym circle{fill:var(--papel)}
+.cta-band>:not(.bgsym){position:relative;z-index:1}
 
 /* contato flutuante */
 .fab{position:fixed;right:22px;bottom:22px;z-index:40;display:flex;gap:10px;align-items:center;transform:translateY(140%);transition:transform .5s var(--ease)}
