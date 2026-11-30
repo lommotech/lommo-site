@@ -434,6 +434,12 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
 .symx svg .p{fill:none;stroke:var(--cobl);stroke-width:9;stroke-linecap:round}
 .symx svg .c{fill:var(--coral)}
 .symx svg .gh{fill:none;stroke:rgba(255,255,255,.12);stroke-width:9;stroke-linecap:round}
+/* cartões claros sobre cobalto: símbolo principal em cob, fantasma em cob translúcido, título em noite */
+.cobalto .symx .card h3{color:var(--noite)}
+.cobalto .symx svg .p{stroke:var(--cob)}
+.cobalto .symx svg .gh{stroke:rgba(43,80,216,.16)}
+.symx svg .ghd{fill:rgba(255,255,255,.12)}
+.cobalto .symx svg .ghd{fill:rgba(43,80,216,.16)}
 
 /* chamada final */
 .cta-band{border-radius:clamp(28px,4vw,48px);padding:clamp(40px,6vw,84px);background:var(--cob);color:var(--papel);position:relative;overflow:hidden;display:grid;grid-template-columns:1.3fr .7fr;gap:40px;align-items:center}
@@ -669,6 +675,7 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
 .story .bigsym .s1,.story .bigsym .s2{fill:none;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:var(--o,1)}
 .story .bigsym .s1{stroke:var(--cobl)}.story .bigsym .s2{stroke:var(--cob)}
 .story .bigsym .gh{fill:none;stroke:rgba(255,255,255,.06);stroke-width:9;stroke-linecap:round}
+.story .bigsym .ghd{fill:rgba(255,255,255,.06)}
 .story .bigsym .sd{fill:var(--coral);transform-box:fill-box;transform-origin:center;transform:scale(var(--sc,0))}
 .story .caps{position:relative;min-height:340px}
 .story .cap{position:absolute;inset:0;opacity:0;transform:translateY(30px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
