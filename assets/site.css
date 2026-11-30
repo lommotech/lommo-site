@@ -387,6 +387,8 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
 .consent a{color:var(--cob)}
 .consent.bad{color:#B4321A}
 .consent.bad input{outline:2px solid #C8452B;outline-offset:2px}
+.optin{font-size:13.5px;color:var(--graf);margin:-4px 0 0 34px}
+.optin a{color:var(--cob)}
 [id],input,textarea{scroll-margin-top:calc(var(--h) + 28px)}
 .fsub{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:24px}
 .fsub small{color:var(--graf);font-size:13.5px;display:flex;gap:8px;align-items:center}
