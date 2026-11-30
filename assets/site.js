@@ -383,10 +383,15 @@ if(pst){
   function start(){if(!raf&&!RM&&visible)raf=requestAnimationFrame(frame)}
   function stop(){if(raf){cancelAnimationFrame(raf);raf=0}}
   function pos(e){var r=cv.getBoundingClientRect();mouse.x=(e.clientX-r.left)*DPR;mouse.y=(e.clientY-r.top)*DPR;mouse.on=true}
-  cv.addEventListener('pointermove',pos,{passive:true});
-  cv.addEventListener('pointerdown',function(e){pos(e);for(var i=0;i<N;i++){var a=Math.random()*6.28,s=(Math.random()*16+6)*DPR;VX[i]+=Math.cos(a)*s;VY[i]+=Math.sin(a)*s}start()});
-  cv.addEventListener('pointerleave',function(){mouse.on=false});
-  var rt;w.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){build();if(RM)draw()},250)});
+  function burst(){for(var i=0;i<N;i++){var a=Math.random()*6.28,s=(Math.random()*16+6)*DPR;VX[i]+=Math.cos(a)*s;VY[i]+=Math.sin(a)*s}start()}
+  var tch=null;
+  cv.addEventListener('pointermove',function(e){if(e.pointerType==='mouse')pos(e)},{passive:true});
+  cv.addEventListener('pointerdown',function(e){if(e.pointerType==='mouse'){pos(e);burst()}else tch={x:e.clientX,y:e.clientY,t:Date.now()}});
+  cv.addEventListener('pointerup',function(e){if(e.pointerType!=='mouse'){if(tch&&Math.abs(e.clientX-tch.x)<10&&Math.abs(e.clientY-tch.y)<10&&Date.now()-tch.t<350){pos(e);burst();setTimeout(function(){mouse.on=false},400)}tch=null}});
+  cv.addEventListener('pointercancel',function(){tch=null;mouse.on=false});
+  cv.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse')mouse.on=false});
+  var rt;function rebuild(){clearTimeout(rt);rt=setTimeout(function(){var r=cv.getBoundingClientRect();if(Math.round(r.width*DPR)!==W2||Math.round(r.height*DPR)!==H2){build();if(RM)draw()}},150)}
+  if('ResizeObserver' in w)new ResizeObserver(rebuild).observe(cv);else w.addEventListener('resize',rebuild);
   d.addEventListener('visibilitychange',function(){if(d.hidden)stop();else start()});
   build();
   if(RM){draw()}else{
