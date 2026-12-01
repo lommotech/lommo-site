@@ -316,9 +316,9 @@ if(fw){
     if(Date.now()-t0<2500){await new Promise(function(r){setTimeout(r,2500)})}
     btn.classList.add('busy');btn.disabled=true;
     var data={};new FormData(f).forEach(function(v,k){if(k!=='botcheck')data[k]=v});
-    data.consentimento='Sim, autorizou o uso dos dados para preparar o diagnóstico e o contato sobre ele, inclusive com proposta';
-    data.newsletter='Avisado no formulário (legítimo interesse, pode sair a qualquer momento)';
-    data.politica_versao='30/11/2026 (revisão das 21h)';data.enviado_em=new Date().toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'});
+    data.consentimento='Sim, leu a Política de privacidade e autorizou o uso dos dados para preparar o diagnóstico, com pesquisa pública e IA (inclusive fora do Brasil), e o contato sobre ele';
+    data.newsletter=$('[name=newsletter]',f).checked?'Sim, marcou a caixa e aceitou receber a newsletter por e-mail (consentimento, pode sair a qualquer momento)':'Não marcou a caixa da newsletter';
+    data.politica_versao='30/11/2026 (revisão das 21h30)';data.enviado_em=new Date().toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'});
     data.pagina=location.href;
     try{
       var res=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)});
