@@ -394,7 +394,8 @@ if(fw){
       var j={};try{j=await res.json()}catch(x){}
       if(res.status===200&&j.success!==false){
         fw.classList.add('ok');
-        dl({event:'generate_lead',form_name:'diagnostico',funcao:data.funcao,segmento:seg,porte:data.porte,tem_site:temSite,prioridade:data.prioridade,newsletter:$('[name=newsletter]',f).checked?'sim':'nao'});
+        dl({event:'generate_lead',form_name:'diagnostico',form_step:'2_contato',funcao:data.funcao,segmento:seg,porte:data.porte,tem_site:temSite,prioridade:data.prioridade,newsletter:$('[name=newsletter]',f).checked?'sim':'nao'});
+        dl({form_step:undefined,funcao:undefined,segmento:undefined,porte:undefined,tem_site:undefined,prioridade:undefined,newsletter:undefined});
         var nm=$('#done-nome',fw);if(nm)nm.textContent=data.nome.split(/\s+/)[0];
         fw.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});
         var h=$('.done h2',fw);if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}
