@@ -316,7 +316,7 @@ if(fw){
     if(Date.now()-t0<2500){await new Promise(function(r){setTimeout(r,2500)})}
     btn.classList.add('busy');btn.disabled=true;
     var data={};new FormData(f).forEach(function(v,k){if(k!=='botcheck')data[k]=v});
-    data.consentimento='Sim, leu a Política de privacidade e autorizou o uso dos dados para preparar o diagnóstico, com pesquisa pública e IA (inclusive fora do Brasil), e o contato sobre ele';
+    data.consentimento='Sim, leu a Política de privacidade e autorizou o uso dos dados para preparar o diagnóstico, com pesquisa pública e IA (inclusive fora do Brasil), e o contato sobre o assunto';
     data.newsletter=$('[name=newsletter]',f).checked?'Sim, marcou a caixa e aceitou receber a newsletter por e-mail (consentimento, pode sair a qualquer momento)':'Não marcou a caixa da newsletter';
     data.politica_versao='30/11/2026 (revisão das 21h30)';data.enviado_em=new Date().toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'});
     data.pagina=location.href;
