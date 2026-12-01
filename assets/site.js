@@ -273,11 +273,12 @@ if(quiz){
   upq();
 }
 
-/* formulário do diagnóstico */
+/* formulário do diagnóstico (duas etapas: Diagnóstico e Contato) */
 var fw=$('[data-form]');
 if(fw){
   var f=$('form',fw),btn=$('button[type=submit]',f),msg=$('.fmsg',fw),t0=Date.now();
   try{var au=sessionStorage.getItem('lommo_auto');if(au)$('[name=autoavaliacao]',f).value=au}catch(e){}
+  var dl=function(o){w.dataLayer=w.dataLayer||[];w.dataLayer.push(o)};
   var tel=$('[name=telefone]',f);
   tel.addEventListener('input',function(){
     var v=tel.value.replace(/\D/g,'');if(v.indexOf('55')===0&&v.length>11)v=v.slice(2);v=v.slice(0,11);
@@ -286,47 +287,115 @@ if(fw){
     if(v.length>7)o='('+v.slice(0,2)+') '+v.slice(2,v.length===11?7:6)+'-'+v.slice(v.length===11?7:6);
     tel.value=o;
   });
+  var radio=function(n){var r=$('[name='+n+']',f);return r?r.value:''};
+  var shown=function(k){var el=$('[data-if='+k+']',f);return el&&!el.hidden};
+  var redes=/(^|\.)(instagram\.com|instagr\.am|facebook\.com|fb\.com|linktr\.ee|wa\.me|whatsapp\.com|tiktok\.com|linkedin\.com|google\.com|goo\.gl|g\.page|maps\.app\.goo\.gl)$/i;
+  function normSite(v){
+    v=v.trim().replace(/\s+/g,'');if(!v)return '';
+    if(!/^https?:\/\//i.test(v))v='https://'+v;
+    try{var u=new URL(v);return u.protocol+'//'+u.hostname.toLowerCase()+(u.pathname==='/'?'':u.pathname)}catch(e){return null}
+  }
+  function normIg(v){
+    v=v.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i,'').replace(/^@/,'').replace(/[\/?#].*$/,'');
+    return v;
+  }
   var rules={
+    segmento:function(v){return !!v||'Escolha o segmento do negócio.'},
+    segmento_outro:function(v){return !shown('segmento-outro')||v.trim().length>=2||'Conte em poucas palavras qual é o segmento.'},
+    porte:function(){return !!radio('porte')||'Escolha quantas pessoas trabalham no negócio.'},
+    tem_site:function(){return !!radio('tem_site')||'Conte se a empresa já tem site.'},
+    site:function(v){
+      if(!shown('site'))return true;
+      if(!v.trim())return 'Informe o endereço do site.';
+      var n=normSite(v);
+      if(!n||!/^https?:\/\/([a-z0-9-]+\.)+[a-z]{2,}(\/\S*)?$/i.test(n))return 'Confira o endereço. Ele precisa ter o formato suaempresa.com.br.';
+      if(redes.test(new URL(n).hostname))return 'Esse endereço é de uma rede social ou link de perfil. Se a empresa ainda não tem site próprio, marque “Ainda não”.';
+      return true;
+    },
+    instagram:function(v){if(!shown('instagram'))return true;var n=normIg(v);return !n||/^[a-z0-9._]{1,30}$/i.test(n)||'Confira o perfil. Use só letras, números, ponto e sublinhado, sem espaços.'},
+    prioridade:function(){return !!radio('prioridade')||'Escolha o que você quer resolver primeiro.'},
     nome:function(v){return v.trim().split(/\s+/).length>=2||'Escreva o nome completo, com sobrenome.'},
-    cargo:function(v){return v.trim().length>=2||'Informe o seu cargo ou função.'},
+    email:function(v){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())||'Confira o e-mail. Ele precisa ter o formato nome@empresa.com.'},
+    telefone:function(v){var n=v.replace(/\D/g,'');return (n.length===10||n.length===11)||'Informe o WhatsApp com DDD.'},
     empresa:function(v){return v.trim().length>=2||'Informe o nome da empresa.'},
-    site:function(v){return v.trim().length>=2||'Informe o site da empresa. Se ainda não tiver, coloque o Instagram ou escreva “não tenho”.'},
-    telefone:function(v){var n=v.replace(/\D/g,'');return (n.length===10||n.length===11)||'Informe um telefone com DDD.'},
-    email:function(v){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())||'Confira o e-mail. Ele precisa ter o formato nome@empresa.com.'}
+    funcao:function(v){return !!v||'Escolha a sua função no negócio.'}
   };
+  var etapa={1:['empresa','funcao','segmento','segmento_outro','porte','tem_site','site','instagram','prioridade'],2:['nome','email','telefone']};
   function check(name){
-    var i=$('[name='+name+']',f),wrap=i.closest('.fld'),r=rules[name](i.value);
-    var ok=r===true;wrap.classList.toggle('bad',!ok);i.setAttribute('aria-invalid',String(!ok));
+    var i=$('[name='+name+']',f),wrap=i.closest('.fld'),r=rules[name](i.type==='radio'?'':i.value);
+    var ok=r===true;wrap.classList.toggle('bad',!ok);
+    $$('[name='+name+']',f).forEach(function(x){x.setAttribute('aria-invalid',String(!ok))});
     $('.err',wrap).textContent=ok?'':r;return ok;
   }
   Object.keys(rules).forEach(function(n){
-    var i=$('[name='+n+']',f);
-    i.addEventListener('blur',function(){if(i.value)check(n)});
-    i.addEventListener('input',function(){if(i.closest('.fld').classList.contains('bad'))check(n)});
+    $$('[name='+n+']',f).forEach(function(i){
+      if(i.type==='radio'||i.tagName==='SELECT'){i.addEventListener('change',function(){check(n)});return}
+      i.addEventListener('blur',function(){if(i.value)check(n)});
+      i.addEventListener('input',function(){if(i.closest('.fld').classList.contains('bad'))check(n)});
+    });
   });
+  function toggle(k,on){var el=$('[data-if='+k+']',f);el.hidden=!on;if(!on){el.classList.remove('bad');$('.err',el).textContent=''}}
+  $('[name=segmento]',f).addEventListener('change',function(){toggle('segmento-outro',this.value==='Outro')});
+  $('[name=tem_site]',f).addEventListener('change',function(){
+    var v=this.value;toggle('site',v==='Sim');toggle('instagram',v==='Ainda não');
+  });
+  $('[name=site]',f).addEventListener('blur',function(){var n=normSite(this.value);if(n&&check('site'))this.value=n.replace(/^https:\/\//,'')});
+  $('[name=instagram]',f).addEventListener('blur',function(){this.value=normIg(this.value)});
+  var passos=$$('.fstep',f),ind=$$('[data-ind]',fw);
+  function irPara(n){
+    passos.forEach(function(p){p.hidden=p.getAttribute('data-step')!==String(n)});
+    ind.forEach(function(li){var k=+li.getAttribute('data-ind');li.classList.toggle('on',k===n);li.classList.toggle('feito',k<n)});
+    fw.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});
+    var alvo=n===2?$('[name=nome]',f):$('[name=empresa]',f);setTimeout(function(){alvo.focus({preventScroll:true})},RM?0:350);
+  }
+  function validar(n){
+    var first=null;
+    etapa[n].forEach(function(k){if(!check(k)&&!first)first=$('[name='+k+']',f)});
+    return first;
+  }
+  var seEtapa1=false;
+  $('[data-next]',f).addEventListener('click',function(){
+    msg.className='fmsg';msg.textContent='';
+    var first=validar(1);
+    if(first){first.focus();msg.className='fmsg err';msg.textContent='Responda as perguntas destacadas para continuar.';return}
+    if(!seEtapa1){seEtapa1=true;dl({event:'form_etapa',form_name:'diagnostico',form_step:'1_diagnostico',funcao:$('[name=funcao]',f).value,segmento:$('[name=segmento]',f).value,porte:radio('porte'),tem_site:radio('tem_site'),prioridade:radio('prioridade')})}
+    irPara(2);
+  });
+  $('[data-back]',f).addEventListener('click',function(){msg.className='fmsg';msg.textContent='';irPara(1)});
   var cs=$('[name=consentimento]',f);
   cs.addEventListener('change',function(){cs.closest('.consent').classList.toggle('bad',!cs.checked)});
   f.addEventListener('submit',async function(e){
     e.preventDefault();msg.className='fmsg';msg.textContent='';
-    var first=null;
-    Object.keys(rules).forEach(function(n){if(!check(n)&&!first)first=$('[name='+n+']',f)});
+    if(validar(1)){irPara(1);msg.className='fmsg err';msg.textContent='Responda as perguntas destacadas para continuar.';return}
+    var first=validar(2);
     if(!cs.checked){cs.closest('.consent').classList.add('bad');if(!first)first=cs}
     if(first){first.focus();msg.className='fmsg err';msg.textContent='Revise os campos destacados para continuar.';return}
     if($('[name=botcheck]',f).checked)return;
     if(Date.now()-t0<2500){await new Promise(function(r){setTimeout(r,2500)})}
     btn.classList.add('busy');btn.disabled=true;
-    var data={};new FormData(f).forEach(function(v,k){if(k!=='botcheck')data[k]=v});
+    var temSite=radio('tem_site'),seg=$('[name=segmento]',f).value,ig=normIg($('[name=instagram]',f).value);
+    var data={
+      access_key:$('[name=access_key]',f).value,subject:$('[name=subject]',f).value,from_name:$('[name=from_name]',f).value,
+      nome:$('[name=nome]',f).value.trim(),email:$('[name=email]',f).value.trim(),telefone:$('[name=telefone]',f).value.trim(),
+      empresa:$('[name=empresa]',f).value.trim(),funcao:$('[name=funcao]',f).value,
+      segmento:seg==='Outro'?'Outro: '+$('[name=segmento_outro]',f).value.trim():seg,
+      porte:radio('porte'),tem_site:temSite,
+      site:temSite==='Sim'?normSite($('[name=site]',f).value):'Não tem site',
+      instagram:temSite==='Ainda não'?(ig?'@'+ig:'Não informado'):'Não perguntado (tem site)',
+      prioridade:radio('prioridade'),
+      autoavaliacao:$('[name=autoavaliacao]',f).value
+    };
     data.consentimento='Sim, leu a Política de privacidade e autorizou o uso dos dados para preparar o diagnóstico, com pesquisa pública e IA (inclusive fora do Brasil), e o contato sobre o assunto';
     data.newsletter=$('[name=newsletter]',f).checked?'Sim, marcou a caixa e aceitou receber a newsletter por e-mail (consentimento, pode sair a qualquer momento)':'Não marcou a caixa da newsletter';
-    data.politica_versao='30/11/2026 (revisão das 21h30)';data.enviado_em=new Date().toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'});
+    data.politica_versao='01/12/2026 (formulário em duas etapas)';data.formulario_versao='2 (01/12/2026)';data.enviado_em=new Date().toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'});
     data.pagina=location.href;
     try{
       var res=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)});
       var j={};try{j=await res.json()}catch(x){}
       if(res.status===200&&j.success!==false){
         fw.classList.add('ok');
-        w.dataLayer=w.dataLayer||[];w.dataLayer.push({event:'generate_lead',form_name:'diagnostico'});
-        var nm=$('#done-nome',fw);if(nm)nm.textContent=data.nome.trim().split(/\s+/)[0];
+        dl({event:'generate_lead',form_name:'diagnostico',funcao:data.funcao,segmento:seg,porte:data.porte,tem_site:temSite,prioridade:data.prioridade,newsletter:$('[name=newsletter]',f).checked?'sim':'nao'});
+        var nm=$('#done-nome',fw);if(nm)nm.textContent=data.nome.split(/\s+/)[0];
         fw.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});
         var h=$('.done h2',fw);if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}
         try{sessionStorage.removeItem('lommo_auto')}catch(x){}

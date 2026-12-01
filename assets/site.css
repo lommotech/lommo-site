@@ -389,6 +389,27 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
 .consent.bad input{outline:2px solid #C8452B;outline-offset:2px}
 .optin{font-size:13.5px;color:var(--graf);margin:-4px 0 0 34px}
 .optin a{color:var(--cob)}
+.fstep{border:0;margin:0;padding:0;min-width:0}
+.fstep[hidden],.fld[hidden]{display:none}
+.fsteps{list-style:none;display:flex;gap:10px;margin:0 0 24px;padding:0;flex-wrap:wrap}
+.fsteps li{display:flex;align-items:center;gap:8px;padding:8px 16px 8px 8px;border-radius:999px;background:var(--areia);font-family:'DM Mono';font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--graf);transition:background .25s,color .25s}
+.fsteps li span{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--papel);font-size:12px;letter-spacing:0}
+.fsteps li.on{background:var(--noite);color:var(--papel)}
+.fsteps li.on span{background:var(--coral);color:var(--noite)}
+.fsteps li.feito span{background:var(--cob);color:var(--papel)}
+.fld select{width:100%;border:2px solid transparent;background:var(--areia) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23101826' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center/20px;border-radius:14px;padding:14px 44px 14px 16px;font-size:16px;appearance:none;-webkit-appearance:none;cursor:pointer;transition:border-color .2s,background-color .2s;outline:none}
+.fld select:focus{border-color:var(--cob);background-color:#fff}
+.fld select:invalid{color:#8B93A3}
+.fld select option{color:var(--noite)}
+.fld.bad select{border-color:#C8452B;background-color:#FFF5F2}
+.fld .pre{display:flex;align-items:center;background:var(--areia);border-radius:14px;border:2px solid transparent;transition:border-color .2s,background .2s}
+.fld .pre:focus-within{border-color:var(--cob);background:#fff}
+.fld .pre span{padding-left:16px;color:var(--graf);font-weight:500}
+.fld .pre input{border:0;background:transparent;padding-left:4px}
+.fld.bad .pre{border-color:#C8452B;background:#FFF5F2}
+.fld.bad .pre input{background:transparent}
+@media(max-width:640px){.form .fgrid{gap:14px}.fld label{margin-bottom:6px}.fld input,.fld select{padding-top:12px;padding-bottom:12px}.fsteps{margin-bottom:18px}.form .lead{margin-bottom:18px}}
+.lnk{background:none;border:0;padding:6px 2px;color:var(--cob);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 [id],input,textarea{scroll-margin-top:calc(var(--h) + 28px)}
 .fsub{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:24px}
 .fsub small{color:var(--graf);font-size:13.5px;display:flex;gap:8px;align-items:center}
