@@ -383,11 +383,12 @@ if(fw){
       site:temSite==='Sim'?normSite($('[name=site]',f).value):'Não tem site',
       instagram:temSite==='Ainda não'?(ig?'@'+ig:'Não informado'):'Não perguntado (tem site)',
       prioridade:radio('prioridade'),
-      autoavaliacao:$('[name=autoavaliacao]',f).value
+      autoavaliacao:$('[name=autoavaliacao]',f).value,
+      origem:($('[name=origem]',f)&&$('[name=origem]',f).value)||'Não informado'
     };
     data.consentimento='Sim, leu a Política de privacidade e autorizou o uso dos dados para preparar o diagnóstico, com pesquisa pública e IA (inclusive fora do Brasil), e o contato sobre o assunto';
     data.newsletter=$('[name=newsletter]',f).checked?'Sim, marcou a caixa e aceitou receber a newsletter por e-mail (consentimento, pode sair a qualquer momento)':'Não marcou a caixa da newsletter';
-    data.politica_versao='01/12/2026 (formulário em duas etapas)';data.formulario_versao='2 (01/12/2026)';data.enviado_em=new Date().toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'});
+    data.politica_versao='16/12/2026 (pergunta de origem)';data.formulario_versao='3 (16/12/2026)';data.enviado_em=new Date().toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'});
     data.pagina=location.href;
     try{
       var res=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)});
